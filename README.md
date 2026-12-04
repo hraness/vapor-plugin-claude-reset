@@ -3,26 +3,38 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://vapor.town/brand/vapor-mark-dark.svg" />
       <source media="(prefers-color-scheme: light)" srcset="https://vapor.town/brand/vapor-mark-light.svg" />
-      <img alt="Vapor" src="https://vapor.town/brand/vapor-mark-dark.svg" width="64" height="64" />
+      <img alt="Vapor" src="https://vapor.town/brand/vapor-mark-dark.svg" width="80" height="80" />
     </picture>
   </a>
 </p>
 
 <h1 align="center">vapor-plugin-claude-reset</h1>
 
-Reference capability plugin for [Vapor](https://github.com/hraness/vapor) demonstrating Vapor's lifecycle plugin seam by claiming Claude's free weekly usage reset (`Reset for free` on `https://claude.ai/settings/usage`) via native macOS `WKWebView`.
-
-[![vapor.town](https://img.shields.io/badge/vapor.town-ecosystem-e85d2a?style=flat-square)](https://vapor.town)
-[![CI](https://img.shields.io/github/actions/workflow/status/hraness/vapor-plugin-claude-reset/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/hraness/vapor-plugin-claude-reset/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2fa36b?style=flat-square)](./LICENSE)
-[![vapor](https://img.shields.io/badge/core-vapor-1c1c1c?style=flat-square)](https://github.com/hraness/vapor)
-[![vapor-browser](https://img.shields.io/badge/profiles-vapor--browser-1c1c1c?style=flat-square)](https://github.com/hraness/vapor-browser)
+<p align="center">
+  Reference macOS WebKit capability plugin for <a href="https://github.com/hraness/vapor">Vapor</a>.
+  <br />
+  Redeems earned Claude weekly usage resets inside isolated <code>WKWebsiteDataStore</code> profiles.
+  <br />
+  <a href="#about">About</a>
+  ·
+  <a href="#install--usage">Install</a>
+  ·
+  <a href="#formal-verification">Verification</a>
+  ·
+  <a href="https://vapor.town/docs/plugins">Plugin Docs</a>
+  ·
+  <a href="https://vapor.town">vapor.town</a>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/architecture-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/architecture-light.svg" />
   <img alt="vapor-plugin-claude-reset architecture diagram" src="./docs/diagrams/architecture-dark.svg" width="100%" />
 </picture>
+
+## About
+
+`vapor-plugin-claude-reset` keeps [`vapor`](https://github.com/hraness/vapor) core cross-platform and zero-browser while giving macOS users an optional, formally verified plugin for claiming Claude's free weekly usage reset (`Reset for free` on `https://claude.ai/settings/usage`). It shares deterministic RFC 4122 UUIDv5 `WKWebsiteDataStore` containers with [`vapor-browser`](https://github.com/hraness/vapor-browser) and is verified against a TLA+ safety model (`ResetClaim.tla`).
 
 ## Why This Plugin Exists
 
