@@ -1,59 +1,107 @@
 # vapor-plugin-claude-reset
 
-Lightweight macOS-native `WKWebView` plugin for [Vapor](https://github.com/hraness/vapor) that claims Claude's free weekly usage reset (`Reset for free` on `https://claude.ai/settings/usage`).
+Reference capability plugin for [Vapor](https://github.com/hraness/vapor) demonstrating Vapor's lifecycle plugin seam by claiming Claude's free weekly usage reset (`Reset for free` on `https://claude.ai/settings/usage`) via native macOS `WKWebView`.
 
-## Architecture
+[![vapor.town](https://img.shields.io/badge/vapor.town-ecosystem-e85d2a?style=flat-square)](https://vapor.town)
+[![CI](https://img.shields.io/github/actions/workflow/status/hraness/vapor-plugin-claude-reset/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/hraness/vapor-plugin-claude-reset/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2fa36b?style=flat-square)](./LICENSE)
+[![vapor](https://img.shields.io/badge/core-vapor-1c1c1c?style=flat-square)](https://github.com/hraness/vapor)
+[![vapor-browser](https://img.shields.io/badge/profiles-vapor--browser-1c1c1c?style=flat-square)](https://github.com/hraness/vapor-browser)
 
-- **Per-account WebKit isolation**: Maps each Vapor `account_id` deterministically via RFC 4122 UUIDv5 (`StoreId`) to `WKWebsiteDataStore(forIdentifier:)`. Each Claude account keeps its own persistent cookie and storage jar without touching Chrome profiles.
-- **Pure-Swift testable core (`ClaudeResetCore`)**:
-  - `Protocol.swift`: Exact JSON wire contract matching `vapor-proto`'s `PluginActionRequest` and `PluginActionResponse`.
-  - `StoreId.swift`: Deterministic UUIDv5 mapping from `account_id` to `UUID`.
-  - `Journal.swift`: File-locked, atomic weekly idempotency journal at `~/.local/state/vapor/claude-reset-journal.json` written *before* clicking so a weekly window is never double-clicked.
-  - `PageInspection.swift`: Embedded DOM inspection JavaScript and pure Swift `decideAction(observation:expectedEmail:)` that matches exact `"Reset for free"` controls while explicitly excluding `"Upgrade"`, `"Buy"`, `"Billing"`, and `"Extra usage"`.
-- **macOS executable (`vapor-plugin-claude-reset`)**:
-  - `login <account-id>`: Opens a standard macOS window hosting a `WKWebView` bound to that account's `WKWebsiteDataStore` at `https://claude.ai/settings/usage` for interactive sign-in.
-  - `claim` (or default with no arguments): Runs headlessly (`.prohibited` activation policy — never steals focus), reads one `PluginActionRequest` JSON line from stdin, inspects the usage page, records the journal entry before clicking, clicks `"Reset for free"` (and any confirmation dialog if shown), and writes one `PluginActionResponse` JSON line to stdout.
-  - Never attempts to bypass login walls, CAPTCHAs, or anti-bot challenges; any non-unambiguous state cleanly returns `not_claimed` or `not_offered` with `claim_url: "https://claude.ai/settings/usage"`.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/architecture-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/architecture-light.svg" />
+  <img alt="vapor-plugin-claude-reset architecture diagram" src="./docs/diagrams/architecture-dark.svg" width="100%" />
+</picture>
 
-## Requirements
+## Why This Plugin Exists
+
+- **Keeps `vapor` core cross-platform and zero-browser**: Vapor's pool coordinator (`vapord`) stays lean, headless, and cross-platform without pulling in WebKit, Chromium, or macOS UI frameworks.
+- **Public reference implementation of `claim_reset:<provider>`**: Demonstrates the exact stdin/stdout JSON hook protocol (`PluginActionRequest` / `PluginActionResponse`), idempotency keys, and safe failure semantics for building external Vapor capability plugins.
+- **Shared `WKWebsiteDataStore` profile isolation with `vapor-browser`**: Maps each Vapor `account_id` deterministically via RFC 4122 UUIDv5 (`StoreId`) to `WKWebsiteDataStore(forIdentifier:)`. Each Claude account keeps its own persistent cookie and storage jar—shared seamlessly with [`vapor-browser`](https://github.com/hraness/vapor-browser) without ever touching your personal Chrome profiles.
+- **Safe by construction**: Runs headlessly (`.prohibited` activation policy—never steals focus), verifies the signed-in email and an exact `"Reset for free"` control (explicitly excluding `"Upgrade"`, `"Buy"`, `"Billing"`, and `"Extra usage"`), never attempts to bypass login walls or CAPTCHAs, and leaves final account readiness to `vapord`'s native `claude -p /usage` re-probe.
+
+## Install & Usage
+
+### Requirements
 
 - macOS 14.0+ (for `WKWebsiteDataStore(forIdentifier:)`)
 - Swift 6.0+
 
-## Build & Test
-
-```bash
-swift build
-swift test
-```
-
-## Install
+### 1. Build and install the plugin
 
 ```bash
 ./scripts/install.sh
 ```
 
-This builds the release binary, installs it to `~/.local/bin/vapor-plugin-claude-reset`, and writes `~/.config/vapor/plugins/claude-reset/plugin.toml`.
+This compiles the release binary, installs it to `~/.local/bin/vapor-plugin-claude-reset`, and writes the Vapor plugin manifest at `~/.config/vapor/plugins/claude-reset/plugin.toml` advertising `capabilities = ["claim_reset:claude"]`.
 
-## Usage
-
-### 1. Sign in a Claude account
+### 2. Sign in a Claude account
 
 ```bash
 vapor-plugin-claude-reset login <account-id>
 ```
 
-Sign in inside the WebKit window and close it when finished.
+Opens a standard macOS WebKit window bound to `<account-id>`'s isolated `WKWebsiteDataStore` at `https://claude.ai/settings/usage`. Sign in and close the window when done.
 
-### 2. Claim via stdin/stdout (invoked by `vapord`)
+### 3. Verify registration and trigger a reset claim
+
+Confirm `vapord` sees the plugin and capability:
+
+```bash
+vapor plugin ls
+```
+
+Trigger a reset claim through Vapor's pool coordinator:
+
+```bash
+vapor pool claim-reset <account-id>
+```
+
+### Direct stdin/stdout JSON contract
+
+`vapord` invokes `vapor-plugin-claude-reset` with a single `PluginActionRequest` JSON line on stdin and reads one `PluginActionResponse` JSON line on stdout:
 
 ```bash
 echo '{"action":"claim_reset","idempotency_key":"claude:acct-1:2026-W49","account":{"id":"acct-1","label":"alice@example.com","provider":"claude"}}' \
   | vapor-plugin-claude-reset
 ```
 
-Outputs a single JSON line:
-
 ```json
-{"claim_url":"https://claude.ai/settings/usage","reason":"...","status":"submitted"}
+{"claim_url":"https://claude.ai/settings/usage","reason":"clicked Reset for free","status":"submitted"}
 ```
+
+Any non-unambiguous state (logged out, mismatched email, missing offer, or already journaled) returns `not_claimed`, `not_offered`, or `unavailable` without clicking.
+
+## Formal Verification
+
+The weekly reset claim protocol is formally specified in TLA+ ([`specs/ResetClaim.tla`](./specs/ResetClaim.tla)) and cross-checked against the Swift implementation via trace validation and deterministic simulation testing.
+
+| Layer | Artifact | Guarantees Verified |
+| --- | --- | --- |
+| **TLA+ safety model** | [`specs/ResetClaim.tla`](./specs/ResetClaim.tla) | **`JournalBeforeClick`** — every click is preceded by an atomic `flock` write to `~/.local/state/vapor/claude-reset-journal.json` (`clicked \subseteq journal`).<br>**`AtMostOncePerWindow`** — an idempotency key already in the journal is never clicked again across crashes, retries, or duplicate requests.<br>**`OnlyClickUnambiguousVerifiedOffer`** — clicking only occurs from `pageState = "offer_ready"` (hydrated DOM, verified email, single unambiguous `"Reset for free"` control). |
+| **Deterministic simulation (DST)** | [`Tests/ClaudeResetCoreTests/SimulationTests.swift`](./Tests/ClaudeResetCoreTests/SimulationTests.swift) | 100-seed deterministic simulation exercising crashes after journal writes, retries, DOM ambiguity, wrong-email accounts, and concurrent windows against the core state machine. |
+| **Trace validator & TLC runner** | [`specs/check.sh`](./specs/check.sh) | Runs [`specs/validate_trace.py`](./specs/validate_trace.py) self-tests and executes TLC model checking on `ResetClaim.tla` when `java` and `tla2tools.jar` are available. |
+
+Run the formal verification suite locally:
+
+```bash
+bash specs/check.sh
+```
+
+## Ecosystem
+
+- [**vapor.town**](https://vapor.town) — Vapor Town ecosystem home and documentation
+- [**vapor**](https://github.com/hraness/vapor) — Multi-account AI CLI pool coordinator (`vapord` + `vapor`)
+- [**vapor-browser**](https://github.com/hraness/vapor-browser) — Isolated macOS `WKWebView` profile browser sharing deterministic `StoreId` UUIDv5 containers
+
+## Development & License
+
+```bash
+swift build
+swift test
+bash specs/check.sh
+python3 docs/diagrams/generate.py
+```
+
+Licensed under the [MIT License](./LICENSE).
