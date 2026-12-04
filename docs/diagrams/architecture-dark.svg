@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="vapor-plugin-claude-reset architecture diagram">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1b1b1b" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e85d2a"/>
+    </marker>
+    <marker id="arrow-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2fa36b"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas & subtle grid -->
+  <rect width="960" height="400" fill="#121212"/>
+  <rect width="960" height="400" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <circle cx="34" cy="33" r="4" fill="#e85d2a"/>
+  <text x="46" y="37" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" text-anchor="start" letter-spacing="1.2">VAPOR-PLUGIN-CLAUDE-RESET  ·  vapor.town</text>
+  <text x="932" y="37" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="500" text-anchor="end">claim_reset:claude  ·  WKWebView  ·  TLA+ verified</text>
+  <line x1="28" y1="52" x2="932" y2="52" stroke="#343434" stroke-width="1"/>
+
+  <!-- ============================================================ -->
+  <!-- STEP 1: vapord Pool Coordinator                              -->
+  <!-- ============================================================ -->
+  <rect x="28" y="68" width="252" height="270" rx="14" fill="#1c1c1c" stroke="#343434" stroke-width="1.25"/>
+  <rect x="44" y="83" width="26" height="18" rx="6" fill="#232323" stroke="#343434" stroke-width="1"/>
+  <text x="57" y="95.5" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="middle">01</text>
+  <text x="78" y="96" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" text-anchor="start">vapord Pool Coordinator</text>
+  <text x="44" y="113" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="400" text-anchor="start">Detects weekly limit &amp; dispatches</text>
+
+  <!-- Step 1A: Trigger -->
+  <rect x="44" y="126" width="220" height="88" rx="10" fill="#232323" stroke="#343434" stroke-width="1"/>
+  <circle cx="57" cy="142" r="3.2" fill="#d49b27"/>
+  <text x="66" y="145.5" fill="#d49b27" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="start" letter-spacing="0.5">ELIGIBILITY TRIGGER</text>
+  <text x="56" y="166" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="start">usage &gt;= 98% weekly</text>
+  <text x="56" y="184" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="start">&gt; 24h left in window</text>
+  <text x="56" y="202" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="400" text-anchor="start">provider == claude</text>
+
+  <!-- Step 1B: Request -->
+  <rect x="44" y="226" width="220" height="96" rx="10" fill="#232323" stroke="#343434" stroke-width="1"/>
+  <circle cx="57" cy="242" r="3.2" fill="#e85d2a"/>
+  <text x="66" y="245.5" fill="#e85d2a" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="start" letter-spacing="0.5">PLUGIN ACTION REQUEST</text>
+  <text x="56" y="266" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="500" text-anchor="start">cap: claim_reset:claude</text>
+  <text x="56" y="284" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="400" text-anchor="start">key: claude:id:YYYY-Www</text>
+  <text x="56" y="304" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="400" text-anchor="start">1 JSON line -&gt; plugin stdin</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="280" y1="203" x2="321" y2="203" stroke="#e85d2a" stroke-width="2" marker-end="url(#arrow-accent)"/>
+  <text x="300" y="193" fill="#e85d2a" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="middle">stdin</text>
+  <text x="300" y="217" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="400" text-anchor="middle">JSON</text>
+
+  <!-- ============================================================ -->
+  <!-- STEP 2: vapor-plugin-claude-reset (accent highlight)         -->
+  <!-- ============================================================ -->
+  <rect x="324" y="68" width="312" height="270" rx="14" fill="#1c1c1c" stroke="#e85d2a" stroke-width="1.75"/>
+  <rect x="340" y="83" width="26" height="18" rx="6" fill="#e85d2a"/>
+  <text x="353" y="95.5" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="middle">02</text>
+  <text x="374" y="96" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" text-anchor="start">vapor-plugin-claude-reset</text>
+  <text x="340" y="113" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="400" text-anchor="start">macOS WKWebView (.prohibited / zero focus steal)</text>
+
+  <!-- Step 2A: Deterministic StoreId -->
+  <rect x="340" y="126" width="280" height="56" rx="10" fill="#232323" stroke="#343434" stroke-width="1"/>
+  <text x="352" y="143" fill="#e85d2a" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="start" letter-spacing="0.4">1. DETERMINISTIC PROFILE (StoreId)</text>
+  <text x="352" y="160" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="500" text-anchor="start">UUIDv5 -&gt; WKWebsiteDataStore</text>
+  <text x="352" y="174" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="400" text-anchor="start">Shared profile IDs with vapor-browser</text>
+
+  <!-- Step 2B: DOM Inspection -->
+  <rect x="340" y="191" width="280" height="62" rx="10" fill="#232323" stroke="#343434" stroke-width="1"/>
+  <text x="352" y="208" fill="#e85d2a" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="start" letter-spacing="0.4">2. VERIFY claude.ai/settings/usage</text>
+  <text x="352" y="225" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="500" text-anchor="start">Verify signed-in email matches account</text>
+  <text x="352" y="241" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="400" text-anchor="start">Unambiguous "Reset for free" button</text>
+
+  <!-- Step 2C: Atomic Journal Before Click -->
+  <rect x="340" y="262" width="280" height="60" rx="10" fill="#162820" stroke="#2fa36b" stroke-width="1.25"/>
+  <text x="352" y="279" fill="#2fa36b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="start" letter-spacing="0.4">3. ATOMIC FLOCK JOURNAL -&gt; CLICK</text>
+  <text x="352" y="296" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" text-anchor="start">Write weekly journal BEFORE clicking</text>
+  <text x="352" y="312" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="400" text-anchor="start">Enforces JournalBeforeClick invariant</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="636" y1="203" x2="677" y2="203" stroke="#2fa36b" stroke-width="2" marker-end="url(#arrow-ok)"/>
+  <text x="656" y="193" fill="#2fa36b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="middle">stdout</text>
+  <text x="656" y="217" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="400" text-anchor="middle">JSON</text>
+
+  <!-- ============================================================ -->
+  <!-- STEP 3: Response & Native Verification                       -->
+  <!-- ============================================================ -->
+  <rect x="680" y="68" width="252" height="270" rx="14" fill="#1c1c1c" stroke="#343434" stroke-width="1.25"/>
+  <rect x="696" y="83" width="26" height="18" rx="6" fill="#2fa36b"/>
+  <text x="709" y="95.5" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="middle">03</text>
+  <text x="730" y="96" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" text-anchor="start">Response &amp; Verify</text>
+  <text x="696" y="113" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="400" text-anchor="start">Never trusts click without probe</text>
+
+  <!-- Step 3A: Plugin Response -->
+  <rect x="696" y="126" width="220" height="88" rx="10" fill="#232323" stroke="#343434" stroke-width="1"/>
+  <circle cx="709" cy="142" r="3.2" fill="#2fa36b"/>
+  <text x="718" y="145.5" fill="#2fa36b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="start" letter-spacing="0.5">PLUGIN ACTION RESPONSE</text>
+  <text x="708" y="166" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="start">{"status":"submitted"}</text>
+  <text x="708" y="184" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="400" text-anchor="start">or not_claimed / not_offered</text>
+  <text x="708" y="202" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="400" text-anchor="start">1 JSON line on stdout</text>
+
+  <!-- Step 3B: Native Re-probe -->
+  <rect x="696" y="226" width="220" height="96" rx="10" fill="#232323" stroke="#2fa36b" stroke-width="1.15"/>
+  <circle cx="709" cy="242" r="3.2" fill="#2fa36b"/>
+  <text x="718" y="245.5" fill="#2fa36b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="start" letter-spacing="0.5">NATIVE VAPORD RE-PROBE</text>
+  <text x="708" y="266" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="start">runs: claude -p /usage</text>
+  <text x="708" y="284" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="400" text-anchor="start">confirms usage dropped</text>
+  <text x="708" y="304" fill="#2fa36b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="start">marks account -&gt; Ready</text>
+
+  <!-- ============================================================ -->
+  <!-- Footer: Formal Safety Invariants                             -->
+  <!-- ============================================================ -->
+  <rect x="28" y="352" width="904" height="32" rx="10" fill="#1c1c1c" stroke="#343434" stroke-width="1"/>
+  <text x="44" y="371.5" fill="#a3a39e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="start">TLA+ INVARIANTS (specs/ResetClaim.tla):</text>
+  <circle cx="310" cy="368" r="3" fill="#2fa36b"/>
+  <text x="319" y="371.5" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" text-anchor="start">JournalBeforeClick</text>
+  <circle cx="464" cy="368" r="3" fill="#2fa36b"/>
+  <text x="473" y="371.5" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" text-anchor="start">AtMostOncePerWindow</text>
+  <circle cx="624" cy="368" r="3" fill="#e85d2a"/>
+  <text x="633" y="371.5" fill="#f2f2f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" text-anchor="start">OnlyClickUnambiguousVerifiedOffer</text>
+</svg>
