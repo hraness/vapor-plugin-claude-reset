@@ -23,20 +23,25 @@ Reference capability plugin for [Vapor](https://github.com/hraness/vapor) demons
 
 ## Install & Usage
 
-### Requirements
-
-- macOS 14.0+ (for `WKWebsiteDataStore(forIdentifier:)`)
-- Swift 6.0+
-
-### 1. Build and install the plugin
+### Quick install (macOS 14.0+, no Xcode required)
 
 ```bash
+curl -fsSL https://raw.githubusercontent.com/hraness/vapor-plugin-claude-reset/main/scripts/install.sh | sh
+```
+
+This downloads the latest signed & notarized `VaporClaudeReset.app` release, verifies its SHA-256 checksum, installs `~/Applications/VaporClaudeReset.app`, symlinks `~/.local/bin/vapor-plugin-claude-reset`, and writes the Vapor plugin manifest at `~/.config/vapor/plugins/claude-reset/plugin.toml` advertising `capabilities = ["claim_reset:claude"]`.
+
+### Build from source (requires Swift 6.0+)
+
+```bash
+git clone https://github.com/hraness/vapor-plugin-claude-reset.git
+cd vapor-plugin-claude-reset
 ./scripts/install.sh
 ```
 
-This compiles the release binary, installs it to `~/.local/bin/vapor-plugin-claude-reset`, and writes the Vapor plugin manifest at `~/.config/vapor/plugins/claude-reset/plugin.toml` advertising `capabilities = ["claim_reset:claude"]`.
+Builds the release binary, bundles `VaporClaudeReset.app` via `./scripts/bundle-app.sh`, installs it to `~/Applications/VaporClaudeReset.app`, symlinks `~/.local/bin/vapor-plugin-claude-reset`, and writes `~/.config/vapor/plugins/claude-reset/plugin.toml`. Pass `--from-release` to install the prebuilt release from a local checkout instead.
 
-### 2. Sign in a Claude account
+### Sign in a Claude account
 
 ```bash
 vapor-plugin-claude-reset login <account-id>
@@ -44,7 +49,7 @@ vapor-plugin-claude-reset login <account-id>
 
 Opens a standard macOS WebKit window bound to `<account-id>`'s isolated `WKWebsiteDataStore` at `https://claude.ai/settings/usage`. Sign in and close the window when done.
 
-### 3. Verify registration and trigger a reset claim
+### Verify registration and trigger a reset claim
 
 Confirm `vapord` sees the plugin and capability:
 
