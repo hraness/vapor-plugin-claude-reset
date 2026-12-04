@@ -29,6 +29,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Verify repo hygiene & workflow pinning
+        run: bash scripts/verify-repo.sh
       - id: filter
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then
@@ -59,10 +61,8 @@ jobs:
           key: ${{ runner.os }}-swift-${{ hashFiles('Package.swift', 'Package.resolved') }}
           restore-keys: |
             ${{ runner.os }}-swift-
-      - name: Build (warnings-as-errors)
-        run: swift build -Xswiftc -warnings-as-errors
-      - name: Test (warnings-as-errors)
-        run: swift test -Xswiftc -warnings-as-errors
+      - name: Build & test (warnings-as-errors) + enforce budgets
+        run: bash scripts/check-budgets.sh
 
   formal-tla:
     name: Formal Verification (TLA+ & Trace Validator)
