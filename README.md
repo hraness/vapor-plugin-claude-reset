@@ -1,4 +1,14 @@
-# vapor-plugin-claude-reset
+<p align="center">
+  <a href="https://vapor.town">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://vapor.town/brand/vapor-mark-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://vapor.town/brand/vapor-mark-light.svg" />
+      <img alt="Vapor" src="https://vapor.town/brand/vapor-mark-dark.svg" width="64" height="64" />
+    </picture>
+  </a>
+</p>
+
+<h1 align="center">vapor-plugin-claude-reset</h1>
 
 Reference capability plugin for [Vapor](https://github.com/hraness/vapor) demonstrating Vapor's lifecycle plugin seam by claiming Claude's free weekly usage reset (`Reset for free` on `https://claude.ai/settings/usage`) via native macOS `WKWebView`.
 
