@@ -140,7 +140,7 @@ jobs:
           APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
           APPLE_NOTARY_KEY_P8: ${{ secrets.APPLE_NOTARY_KEY_P8 }}
         run: |
-          if [[ "${SIGNED}" != "true" || -z "${APPLE_NOTARY_KEY_ID}" || -z "${APPLE_NOTARY_ISSUER_ID}" || -z "${APPLE_NOTARY_KEY_P8}" ]]; then
+          if [[ "${SIGNED}" != "true" || -z "${APPLE_NOTARY_KEY_ID}" || -z "${APPLE_NOTARY_KEY_P8}" ]]; then
             echo "Notarization skipped (signing or notary secrets not configured)."
             exit 0
           fi
@@ -154,11 +154,18 @@ jobs:
           chmod 600 "$KEY_PATH"
 
           ARCHIVE="dist/VaporClaudeReset-${{ needs.plan.outputs.version }}-macos.zip"
-          xcrun notarytool submit "$ARCHIVE" \
-            --key "$KEY_PATH" \
-            --key-id "$APPLE_NOTARY_KEY_ID" \
-            --issuer "$APPLE_NOTARY_ISSUER_ID" \
-            --wait
+          if [[ -n "${APPLE_NOTARY_ISSUER_ID}" ]]; then
+            xcrun notarytool submit "$ARCHIVE" \
+              --key "$KEY_PATH" \
+              --key-id "$APPLE_NOTARY_KEY_ID" \
+              --issuer "$APPLE_NOTARY_ISSUER_ID" \
+              --wait
+          else
+            xcrun notarytool submit "$ARCHIVE" \
+              --key "$KEY_PATH" \
+              --key-id "$APPLE_NOTARY_KEY_ID" \
+              --wait
+          fi
           xcrun stapler staple dist/VaporClaudeReset.app
           xcrun stapler validate dist/VaporClaudeReset.app
           rm -f "$ARCHIVE"
