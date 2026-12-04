@@ -3,7 +3,7 @@ import Foundation
 /// Shared constants for the Claude weekly reset claimer plugin.
 public enum ClaimResetConstants {
     public static let defaultClaimURL = "https://claude.ai/settings/usage"
-    public static let pluginVersion = "0.1.0"
+    public static let pluginVersion = "0.1.1"
     public static let supportedAction = "claim_reset"
     public static let supportedProvider = "claude"
 }
