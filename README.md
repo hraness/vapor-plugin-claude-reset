@@ -1,6 +1,6 @@
 # vapor-plugin-claude-reset
 
-Lightweight macOS-native `WKWebView` plugin for [Vapor](https://github.com/benzguo/vapor) that claims Claude's free weekly usage reset (`Reset for free` on `https://claude.ai/settings/usage`).
+Lightweight macOS-native `WKWebView` plugin for [Vapor](https://github.com/hraness/vapor) that claims Claude's free weekly usage reset (`Reset for free` on `https://claude.ai/settings/usage`).
 
 ## Architecture
 

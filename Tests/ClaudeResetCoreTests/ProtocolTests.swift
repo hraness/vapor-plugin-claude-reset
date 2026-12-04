@@ -13,7 +13,7 @@ final class ProtocolTests: XCTestCase {
             "label": "alice@example.com",
             "provider": "claude",
             "pinned_host": "hraness1",
-            "config_dir": "/Users/bg/.local/state/diocles/claude-profiles/abc/config",
+            "config_dir": "/tmp/vapor-profiles/claude/work",
             "readiness": {
               "limited": {
                 "resets_at_secs": 1765000000,
@@ -49,7 +49,7 @@ final class ProtocolTests: XCTestCase {
         XCTAssertEqual(req.account.id, "acct-1")
         XCTAssertEqual(req.account.label, "alice@example.com")
         XCTAssertEqual(req.account.provider, "claude")
-        XCTAssertEqual(req.account.configDir, "/Users/bg/.local/state/diocles/claude-profiles/abc/config")
+        XCTAssertEqual(req.account.configDir, "/tmp/vapor-profiles/claude/work")
         XCTAssertEqual(req.account.usage?.earnedResetAvailable, true)
         XCTAssertEqual(req.account.usage?.weekly?.used, 10000)
         XCTAssertEqual(req.account.expectedEmail, "alice@example.com")
