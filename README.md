@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img alt="The Vapor menu. One account's menu is open with Connect Reset Browser, Pause Routing and Remove Account. Another account shows a Claim Reset button." src="docs/images/claim-reset-in-vapor.png" width="396" />
+  <img alt="The Vapor menu. A Codex account at the top shows a Claim Reset button. A Claude account's menu is open with Connect Reset Browser, Pause Routing and Remove Account." src="docs/images/claim-reset-in-vapor.png" width="396" />
 </p>
 
 Codex resets need none of this: Vapor claims those by itself. This helper is only for Claude, it is optional, and it is a separate install so you can leave it out. Apple silicon Macs, macOS 14 or later. MIT.
