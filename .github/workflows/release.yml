@@ -37,12 +37,13 @@ jobs:
 
       - name: Resolve version and check tag
         id: resolve
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             VER="${GITHUB_REF_NAME#v}"
-          elif [[ -n "${{ inputs.version }}" ]]; then
-            VER="${{ inputs.version }}"
-            VER="${VER#v}"
+          elif [[ -n "${INPUT_VERSION}" ]]; then
+            VER="${INPUT_VERSION#v}"
           else
             VER="$(sed -n 's/.*pluginVersion = "\([^"]*\)".*/\1/p' Sources/ClaudeResetCore/Protocol.swift | head -n 1)"
           fi
