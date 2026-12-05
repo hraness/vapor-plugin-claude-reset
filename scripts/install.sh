@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 
-REPO="${VAPOR_CLAUDE_RESET_REPO:-hraness/vapor-plugin-claude-reset}"
+REPO="${VAPOR_CLAUDE_RESET_REPO:-vaportown/vapor-plugin-claude-reset}"
 APP_NAME="VaporClaudeReset.app"
 BINARY_NAME="vapor-plugin-claude-reset"
 
