@@ -1,5 +1,5 @@
 {
-  "description": "Code-enforced test-time budget for hraness/vapor-plugin-claude-reset Swift tests.",
+  "description": "Code-enforced test-time budget for vaportown/vapor-plugin-claude-reset Swift tests.",
   "ratchetHeadroomRatio": 0.2,
   "budgets": {
     "swift_test_ms": {

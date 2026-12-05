@@ -15,7 +15,7 @@
   <br />
   Claude sometimes grants a free reset of your usage limit, but only as a button on claude.ai.
   <br />
-  This small Mac helper lets <a href="https://github.com/hraness/vapor">Vapor</a> claim it from the menu bar or the command line.
+  This small Mac helper lets <a href="https://github.com/vaportown/vapor">Vapor</a> claim it from the menu bar or the command line.
   <br /><br />
   <a href="#install">Install</a>
   ·
@@ -37,7 +37,7 @@ Codex resets need none of this: Vapor claims those by itself. This helper is onl
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hraness/vapor-plugin-claude-reset/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-plugin-claude-reset/main/scripts/install.sh | sh
 ```
 
 This installs the signed and notarized `VaporClaudeReset.app` in `~/Applications`, checks its SHA-256, links `vapor-plugin-claude-reset` into `~/.local/bin`, and registers it with Vapor at `~/.config/vapor/plugins/claude-reset/plugin.toml`. No Xcode needed.
@@ -111,9 +111,9 @@ Each Vapor account ID maps to its own WebKit data store, so sign-ins never mix. 
 ## The rest of Vapor
 
 - [**vapor.town**](https://vapor.town): what Vapor is, with docs
-- [**vapor**](https://github.com/hraness/vapor): the CLI that starts agents on the subscription with the most room and switches at a limit
-- [**vapor-mac**](https://github.com/hraness/vapor-mac): the menu bar app
-- [**vapor-browser**](https://github.com/hraness/vapor-browser): a browser your agents share
+- [**vapor**](https://github.com/vaportown/vapor): the CLI that starts agents on the subscription with the most room and switches at a limit
+- [**vapor-mac**](https://github.com/vaportown/vapor-mac): the menu bar app
+- [**vapor-browser**](https://github.com/vaportown/vapor-browser): a browser your agents share
 
 ## Development and license
 
