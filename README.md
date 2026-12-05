@@ -8,84 +8,66 @@
   </a>
 </p>
 
-<h1 align="center">vapor-plugin-claude-reset</h1>
+<h1 align="center">Claude reset helper for Vapor</h1>
 
 <p align="center">
-  Reference macOS WebKit capability plugin for <a href="https://github.com/hraness/vapor">Vapor</a>.
+  Presses Claude's <strong>Reset for free</strong> button for you.
   <br />
-  Redeems earned Claude weekly usage resets inside isolated <code>WKWebsiteDataStore</code> profiles.
+  Claude sometimes grants a free reset of your usage limit, but only as a button on claude.ai.
   <br />
-  <a href="#about">About</a>
+  This small Mac helper lets <a href="https://github.com/hraness/vapor">Vapor</a> claim it from the menu bar or the command line.
+  <br /><br />
+  <a href="#install">Install</a>
   ·
-  <a href="#install--usage">Install</a>
+  <a href="#what-it-will-and-will-not-do">What it does</a>
   ·
-  <a href="#formal-verification">Verification</a>
+  <a href="#the-plugin-contract">Plugin contract</a>
   ·
-  <a href="https://vapor.town/docs/plugins">Plugin Docs</a>
+  <a href="https://vapor.town/docs/reset-claiming">Docs</a>
   ·
   <a href="https://vapor.town">vapor.town</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/architecture-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/architecture-light.svg" />
-  <img alt="vapor-plugin-claude-reset architecture diagram" src="./docs/diagrams/architecture-dark.svg" width="100%" />
-</picture>
+<p align="center">
+  <img alt="The Vapor menu. A Codex account at the top shows a Claim Reset button. A Claude account's menu is open with Connect Reset Browser, Pause Routing and Remove Account." src="docs/images/claim-reset-in-vapor.png" width="396" />
+</p>
 
-## About
+Codex resets need none of this: Vapor claims those by itself. This helper is only for Claude, it is optional, and it is a separate install so you can leave it out. Apple silicon Macs, macOS 14 or later. MIT.
 
-`vapor-plugin-claude-reset` keeps [`vapor`](https://github.com/hraness/vapor) core cross-platform and zero-browser while giving macOS users an optional, formally verified plugin for claiming Claude's free weekly usage reset (`Reset for free` on `https://claude.ai/settings/usage`). It shares deterministic RFC 4122 UUIDv5 `WKWebsiteDataStore` containers with [`vapor-browser`](https://github.com/hraness/vapor-browser) and is verified against a TLA+ safety model (`ResetClaim.tla`).
-
-## Why This Plugin Exists
-
-- **Keeps `vapor` core cross-platform and zero-browser**: Vapor's pool coordinator (`vapord`) stays lean, headless, and cross-platform without pulling in WebKit, Chromium, or macOS UI frameworks.
-- **Public reference implementation of `claim_reset:<provider>`**: Demonstrates the exact stdin/stdout JSON hook protocol (`PluginActionRequest` / `PluginActionResponse`), idempotency keys, and safe failure semantics for building external Vapor capability plugins.
-- **Shared `WKWebsiteDataStore` profile isolation with `vapor-browser`**: Maps each Vapor `account_id` deterministically via RFC 4122 UUIDv5 (`StoreId`) to `WKWebsiteDataStore(forIdentifier:)`. Each Claude account keeps its own persistent cookie and storage jar—shared seamlessly with [`vapor-browser`](https://github.com/hraness/vapor-browser) without ever touching your personal Chrome profiles.
-- **Safe by construction**: Runs headlessly (`.prohibited` activation policy—never steals focus), verifies the signed-in email and an exact `"Reset for free"` control (explicitly excluding `"Upgrade"`, `"Buy"`, `"Billing"`, and `"Extra usage"`), never attempts to bypass login walls or CAPTCHAs, and leaves final account readiness to `vapord`'s native `claude -p /usage` re-probe.
-
-## Install & Usage
-
-### Quick install (macOS 14.0+, no Xcode required)
+## Install
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hraness/vapor-plugin-claude-reset/main/scripts/install.sh | sh
 ```
 
-This downloads the latest signed & notarized `VaporClaudeReset.app` release, verifies its SHA-256 checksum, installs `~/Applications/VaporClaudeReset.app`, symlinks `~/.local/bin/vapor-plugin-claude-reset`, and writes the Vapor plugin manifest at `~/.config/vapor/plugins/claude-reset/plugin.toml` advertising `capabilities = ["claim_reset:claude"]`.
+This installs the signed and notarized `VaporClaudeReset.app` in `~/Applications`, checks its SHA-256, links `vapor-plugin-claude-reset` into `~/.local/bin`, and registers it with Vapor at `~/.config/vapor/plugins/claude-reset/plugin.toml`. No Xcode needed.
 
-### Build from source (requires Swift 6.0+)
-
-```bash
-git clone https://github.com/hraness/vapor-plugin-claude-reset.git
-cd vapor-plugin-claude-reset
-./scripts/install.sh
-```
-
-Builds the release binary, bundles `VaporClaudeReset.app` via `./scripts/bundle-app.sh`, installs it to `~/Applications/VaporClaudeReset.app`, symlinks `~/.local/bin/vapor-plugin-claude-reset`, and writes `~/.config/vapor/plugins/claude-reset/plugin.toml`. Pass `--from-release` to install the prebuilt release from a local checkout instead.
-
-### Sign in a Claude account
+Then sign each Claude account in to claude.ai once, and claim when a reset is offered:
 
 ```bash
-vapor-plugin-claude-reset login <account-id>
+vapor daemon restart                           # Vapor reads plugins when its service starts
+vapor-plugin-claude-reset login claude:work    # a window opens; sign in, then close it
+vapor plugin ls                                # Vapor should list claude-reset
+vapor pool claim-reset claude:work
 ```
 
-Opens a standard macOS WebKit window bound to `<account-id>`'s isolated `WKWebsiteDataStore` at `https://claude.ai/settings/usage`. Sign in and close the window when done.
+In the Vapor menu bar app, **Connect Reset Browser** (shown once the helper is installed) does the sign-in step and **Claim Reset** does the claim. Vapor cannot see whether Claude is offering a reset, so it shows **Claim Reset** when weekly usage is at 98% or more with over a day left; if no reset is on offer, the helper says so and clicks nothing.
 
-### Verify registration and trigger a reset claim
+To build from source instead (Swift 6): clone this repo and run `./scripts/install.sh`.
 
-Confirm `vapord` sees the plugin and capability:
+## What it will and will not do
 
-```bash
-vapor plugin ls
-```
+- **A separate sign-in per account.** Each Claude account gets its own claude.ai sign-in, kept apart from your own browser and from your other accounts.
+- **It checks who is signed in.** If the address on the page does not match the account, it does nothing.
+- **It presses one button.** Only a control that reads exactly `Reset for free`. It never presses Upgrade, Buy, Billing or Extra usage.
+- **It does not get past sign-in or a CAPTCHA.** If claude.ai asks for either, it stops and says so.
+- **Once per reset.** It writes down that it is about to click before it clicks, so a crash or a retry cannot claim twice.
+- **It runs without a window** and never takes focus, except for the one-time sign-in.
+- **It claims when you ask.** Vapor does not claim Claude resets in the background.
 
-Trigger a reset claim through Vapor's pool coordinator:
+The helper operates claude.ai on your behalf. Anthropic's [consumer terms](https://www.anthropic.com/legal/consumer-terms) restrict automated access to its services, so read them and decide whether this suits your account. That is the reason the helper is optional and separate.
 
-```bash
-vapor pool claim-reset <account-id>
-```
-
-### Direct stdin/stdout JSON contract
+## The plugin contract
 
 `vapord` invokes `vapor-plugin-claude-reset` with a single `PluginActionRequest` JSON line on stdin and reads one `PluginActionResponse` JSON line on stdout:
 
@@ -116,19 +98,29 @@ Run the formal verification suite locally:
 bash specs/check.sh
 ```
 
-## Ecosystem
+## How it is built
 
-- [**vapor.town**](https://vapor.town) — Vapor Town ecosystem home and documentation
-- [**vapor**](https://github.com/hraness/vapor) — Multi-account AI CLI pool coordinator (`vapord` + `vapor`)
-- [**vapor-browser**](https://github.com/hraness/vapor-browser) — Isolated macOS `WKWebView` profile browser sharing deterministic `StoreId` UUIDv5 containers
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/architecture-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/architecture-light.svg" />
+  <img alt="How a claim flows: Vapor asks the helper, the helper opens the account's own claude.ai sign-in, checks the address and the button, records the claim, clicks, and answers." src="./docs/diagrams/architecture-dark.svg" width="100%" />
+</picture>
 
-## Development & License
+Each Vapor account ID maps to its own WebKit data store, so sign-ins never mix. Vapor's core stays free of any browser: this helper is an ordinary Vapor plugin, and a public example of the `claim_reset:<provider>` capability for anyone writing one for another provider.
+
+## The rest of Vapor
+
+- [**vapor.town**](https://vapor.town): what Vapor is, with docs
+- [**vapor**](https://github.com/hraness/vapor): the CLI that starts agents on the subscription with the most room and switches at a limit
+- [**vapor-mac**](https://github.com/hraness/vapor-mac): the menu bar app
+- [**vapor-browser**](https://github.com/hraness/vapor-browser): a browser your agents share
+
+## Development and license
 
 ```bash
 swift build
 swift test
 bash specs/check.sh
-python3 docs/diagrams/generate.py
 ```
 
 Licensed under the [MIT License](./LICENSE).
