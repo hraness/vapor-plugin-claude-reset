@@ -45,6 +45,7 @@ This installs the signed and notarized `VaporClaudeReset.app` in `~/Applications
 Then sign each Claude account in to claude.ai once, and claim when a reset is offered:
 
 ```bash
+vapor daemon restart                           # Vapor reads plugins when its service starts
 vapor-plugin-claude-reset login claude:work    # a window opens; sign in, then close it
 vapor plugin ls                                # Vapor should list claude-reset
 vapor pool claim-reset claude:work
