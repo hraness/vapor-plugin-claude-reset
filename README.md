@@ -32,7 +32,7 @@
   <img alt="The Vapor menu. One account's menu is open with Connect Reset Browser, Pause Routing and Remove Account. Another account shows a Claim Reset button." src="docs/images/claim-reset-in-vapor.png" width="396" />
 </p>
 
-Codex resets need none of this: Vapor claims those by itself. This helper is only for Claude, it is optional, and it is a separate install so you can leave it out. macOS 14 or later. MIT.
+Codex resets need none of this: Vapor claims those by itself. This helper is only for Claude, it is optional, and it is a separate install so you can leave it out. Apple silicon Macs, macOS 14 or later. MIT.
 
 ## Install
 
@@ -50,7 +50,7 @@ vapor plugin ls                                # Vapor should list claude-reset
 vapor pool claim-reset claude:work
 ```
 
-In the Vapor menu bar app, **Connect Reset Browser** does the sign-in step and **Claim Reset** does the claim.
+In the Vapor menu bar app, **Connect Reset Browser** (shown once the helper is installed) does the sign-in step and **Claim Reset** does the claim. Vapor cannot see whether Claude is offering a reset, so it shows **Claim Reset** when weekly usage is at 98% or more with over a day left; if no reset is on offer, the helper says so and clicks nothing.
 
 To build from source instead (Swift 6): clone this repo and run `./scripts/install.sh`.
 
